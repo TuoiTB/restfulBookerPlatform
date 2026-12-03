@@ -1,0 +1,58 @@
+package commons;
+
+import org.testng.IInvokedMethod;
+import org.testng.IInvokedMethodListener;
+import org.testng.ITestResult;
+import org.testng.Reporter;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.List;
+
+public class MethodListener implements IInvokedMethodListener {
+    @Override
+    public void beforeInvocation(IInvokedMethod method, ITestResult result) {
+        // Không cần xử lý trước khi chạy method.
+    }
+
+    @Override
+    public void afterInvocation(IInvokedMethod method, ITestResult result) {
+        Reporter.setCurrentTestResult(result);
+        if (method.isTestMethod()) {
+            VerificationFailures allFailures = VerificationFailures.getFailures();
+
+            // Add an existing failure for the result to the failure list.
+            if (result.getThrowable() != null) {
+                allFailures.addFailureForTest(result, result.getThrowable());
+            }
+
+            List<Throwable> failures = allFailures.getFailuresForTest(result);
+            int size = failures.size() - 1;
+
+            if (size > 0) {
+                result.setStatus(ITestResult.FAILURE);
+                if (size == 1) {
+                    result.setThrowable(failures.get(0));
+                } else {
+                    StringBuilder message = new StringBuilder("Multiple failures (").append(size).append("):\n");
+                    for (int failure = 0; failure < size - 1; failure++) {
+                        message.append("Failure ").append(failure + 1).append(" of ").append(size).append("\n");
+                        message.append(getStackTrace(failures.get(failure))).append("\n");
+                    }
+                    Throwable last = failures.get(size - 1);
+                    message.append("Failure ").append(size).append(" of ").append(size).append("\n");
+                    message.append(last.toString());
+                    Throwable merged = new Throwable(message.toString());
+                    merged.setStackTrace(last.getStackTrace());
+                    result.setThrowable(merged);
+                }
+            }
+        }
+    }
+
+    private static String getStackTrace(Throwable throwable) {
+        StringWriter writer = new StringWriter();
+        throwable.printStackTrace(new PrintWriter(writer));
+        return writer.toString();
+    }
+}
