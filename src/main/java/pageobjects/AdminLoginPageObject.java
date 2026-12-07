@@ -5,6 +5,8 @@ import org.openqa.selenium.WebDriver;
 import pageui.AdminLoginPageUI;
 
 public class AdminLoginPageObject extends BasePage {
+    private static final String ADMIN_ROOMS_PATH = "/admin/rooms";
+
     private final WebDriver driver;
 
     public AdminLoginPageObject(WebDriver driver) {
@@ -35,6 +37,19 @@ public class AdminLoginPageObject extends BasePage {
         inputToPassword(password);
         clickToLoginButton();
         return PageGeneratorManager.getAdminRoomsPage(driver);
+    }
+
+    /**
+     * Mở thẳng URL trang quản lý phòng khi chưa đăng nhập: site phải đưa về form đăng nhập.
+     */
+    public AdminLoginPageObject openAdminRoomsPageWithoutLogin(String baseUrl) {
+        openUrl(driver, baseUrl + ADMIN_ROOMS_PATH);
+        return PageGeneratorManager.getAdminLoginPage(driver);
+    }
+
+    public boolean isLoginFormDisplayed() {
+        waitForElementVisible(driver, AdminLoginPageUI.LOGIN_BUTTON);
+        return isElementDisplayed(driver, AdminLoginPageUI.LOGIN_BUTTON);
     }
 
     public String getErrorMessageText() {

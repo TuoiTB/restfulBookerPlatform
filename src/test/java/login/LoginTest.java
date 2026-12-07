@@ -4,9 +4,11 @@ import commons.BaseTest;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import org.openqa.selenium.WebDriver;
+import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 import pageobjects.AdminLoginPageObject;
@@ -21,6 +23,7 @@ public class LoginTest extends BaseTest {
     private static final String INVALID_CREDENTIALS_MESSAGE = "Invalid credentials";
     private static final String INVALID_PASSWORD = "wrong_password";
     private static final String NOT_EXIST_USERNAME = "not_exist_user";
+    private static final String EMPTY = "";
 
     private WebDriver driver;
     private HomePageObject homePage;
@@ -45,52 +48,82 @@ public class LoginTest extends BaseTest {
         adminLoginPage = homePage.clickToAdminLink();
     }
 
-    @Test(priority = 1)
-    public void loginWithEmptyData() {
-        log.info("Step 01: Click to Login button");
+    @DataProvider(name = "invalidCredentials")
+    public Object[][] provideInvalidCredentials() {
+        return new Object[][]{
+                {"emptyData", EMPTY, EMPTY},
+                {"onlyUsername", adminUsername, EMPTY},
+                {"onlyPassword", EMPTY, adminPassword},
+                {"invalidPassword", adminUsername, INVALID_PASSWORD},
+                {"notExistUsername", NOT_EXIST_USERNAME, adminPassword},
+                {"uppercaseUsername", adminUsername.toUpperCase(), adminPassword},
+                {"uppercasePassword", adminUsername, adminPassword.toUpperCase()}
+        };
+    }
+
+    @Test(priority = 1, dataProvider = "invalidCredentials")
+    public void loginWithInvalidCredentials(String caseName, String username, String password) {
+        log.info("Step 01: [" + caseName + "] Input username: '" + username + "'");
+        adminLoginPage.inputToUsername(username);
+
+        log.info("Step 02: [" + caseName + "] Input password");
+        adminLoginPage.inputToPassword(password);
+
+        log.info("Step 03: [" + caseName + "] Click to Login button");
         adminLoginPage.clickToLoginButton();
 
-        log.info("Step 02: Verify error message is '" + INVALID_CREDENTIALS_MESSAGE + "'");
+        log.info("Step 04: [" + caseName + "] Verify error message is '" + INVALID_CREDENTIALS_MESSAGE + "'");
         verifyEquals(adminLoginPage.getErrorMessageText(), INVALID_CREDENTIALS_MESSAGE);
     }
 
     @Test(priority = 2)
-    public void loginWithInvalidPassword() {
-        log.info("Step 01: Input admin username: " + adminUsername);
-        adminLoginPage.inputToUsername(adminUsername);
-
-        log.info("Step 02: Input invalid password");
-        adminLoginPage.inputToPassword(INVALID_PASSWORD);
-
-        log.info("Step 03: Click to Login button");
-        adminLoginPage.clickToLoginButton();
-
-        log.info("Step 04: Verify error message is '" + INVALID_CREDENTIALS_MESSAGE + "'");
-        verifyEquals(adminLoginPage.getErrorMessageText(), INVALID_CREDENTIALS_MESSAGE);
-    }
-
-    @Test(priority = 3)
-    public void loginWithNotExistUsername() {
-        log.info("Step 01: Input not exist username: " + NOT_EXIST_USERNAME);
-        adminLoginPage.inputToUsername(NOT_EXIST_USERNAME);
-
-        log.info("Step 02: Input admin password");
-        adminLoginPage.inputToPassword(adminPassword);
-
-        log.info("Step 03: Click to Login button");
-        adminLoginPage.clickToLoginButton();
-
-        log.info("Step 04: Verify error message is '" + INVALID_CREDENTIALS_MESSAGE + "'");
-        verifyEquals(adminLoginPage.getErrorMessageText(), INVALID_CREDENTIALS_MESSAGE);
-    }
-
-    @Test(priority = 4)
     public void loginWithValidAccount() {
         log.info("Step 01: Login with admin account");
         adminRoomsPage = adminLoginPage.loginToAdmin(adminUsername, adminPassword);
 
         log.info("Step 02: Verify admin menu displayed");
         verifyTrue(adminRoomsPage.isAdminMenuDisplayed());
+    }
+
+    @Test(priority = 3)
+    public void keepLoginWhenReopenAdminPage() {
+        log.info("Step 01: Login with admin account");
+        adminRoomsPage = adminLoginPage.loginToAdmin(adminUsername, adminPassword);
+        Assert.assertTrue(adminRoomsPage.isAdminMenuDisplayed(), "Cannot login, cannot check the login session");
+
+        log.info("Step 02: Go to front page");
+        homePage = adminRoomsPage.clickToFrontPageLink();
+
+        log.info("Step 03: Click to Admin link again");
+        adminRoomsPage = homePage.clickToAdminLinkAsLoggedInAdmin();
+
+        log.info("Step 04: Verify admin menu displayed without login again");
+        verifyTrue(adminRoomsPage.isAdminMenuDisplayed());
+    }
+
+    @Test(priority = 4)
+    public void logoutFromAdmin() {
+        log.info("Step 01: Login with admin account");
+        adminRoomsPage = adminLoginPage.loginToAdmin(adminUsername, adminPassword);
+        Assert.assertTrue(adminRoomsPage.isAdminMenuDisplayed(), "Cannot login, cannot test logout");
+
+        log.info("Step 02: Click to Logout button");
+        homePage = adminRoomsPage.clickToLogoutButton();
+
+        log.info("Step 03: Click to Admin link on front page");
+        adminLoginPage = homePage.clickToAdminLink();
+
+        log.info("Step 04: Verify login form displayed (session is cleared)");
+        verifyTrue(adminLoginPage.isLoginFormDisplayed());
+    }
+
+    @Test(priority = 5)
+    public void openAdminRoomsPageWithoutLogin() {
+        log.info("Step 01: Open admin rooms page URL without login");
+        adminLoginPage = adminLoginPage.openAdminRoomsPageWithoutLogin(getBaseUrl());
+
+        log.info("Step 02: Verify login form displayed");
+        verifyTrue(adminLoginPage.isLoginFormDisplayed());
     }
 
     @AfterClass(alwaysRun = true)

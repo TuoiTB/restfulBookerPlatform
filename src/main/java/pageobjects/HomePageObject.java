@@ -11,10 +11,22 @@ public class HomePageObject extends BasePage {
         this.driver = driver;
     }
 
+    /**
+     * Bấm link Admin khi chưa đăng nhập: site mở form đăng nhập.
+     */
     public AdminLoginPageObject clickToAdminLink() {
         waitForElementClickable(driver, HomePageUI.ADMIN_LINK);
         clickToElement(driver, HomePageUI.ADMIN_LINK);
         return PageGeneratorManager.getAdminLoginPage(driver);
+    }
+
+    /**
+     * Bấm link Admin khi đã đăng nhập: site vào thẳng trang quản lý phòng.
+     */
+    public AdminRoomsPageObject clickToAdminLinkAsLoggedInAdmin() {
+        waitForElementClickable(driver, HomePageUI.ADMIN_LINK);
+        clickToElement(driver, HomePageUI.ADMIN_LINK);
+        return PageGeneratorManager.getAdminRoomsPage(driver);
     }
 
     public void inputToContactName(String name) {
