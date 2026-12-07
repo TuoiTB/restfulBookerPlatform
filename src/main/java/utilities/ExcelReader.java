@@ -18,7 +18,7 @@ import java.util.Map;
  */
 public class ExcelReader {
     private static final String TEST_DATA_EXCEL_PATH = GlobalConstants.RELATIVE_PROJECT_PATH + File.separator
-            + String.join(File.separator, "src", "main", "java", "utilities", "datadriventesting", "userData.xlsx");
+            + String.join(File.separator, "src", "main", "java", "utilities", "datadriventesting", "testData.xlsx");
 
     private final Map<String, Integer> columns = new HashMap<>();
     private Sheet currentSheet;
@@ -34,6 +34,13 @@ public class ExcelReader {
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read " + TEST_DATA_EXCEL_PATH, e);
         }
+    }
+
+    /**
+     * Số dòng dữ liệu của sheet hiện tại (không tính dòng tiêu đề).
+     */
+    public int getDataRowCount() {
+        return currentSheet.getLastRowNum();
     }
 
     public String getCellData(String columnName, int rowIndex) {

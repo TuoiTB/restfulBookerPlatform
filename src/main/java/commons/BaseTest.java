@@ -27,7 +27,7 @@ public class BaseTest {
     private static final Random RANDOM = new Random();
     private static final String RANDOM_EMAIL_PREFIX = "auto";
     private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-    private static final String RANDOM_EMAIL_DOMAIN = "@yopmail.com";
+    private static final String RANDOM_EMAIL_DOMAIN = "@test.com";
     private static final String PHONE_NUMBER_PREFIX = "0962065";
     private static final String KEEP_FILE_NAME = "environment.properties";
 
@@ -80,18 +80,18 @@ public class BaseTest {
         ServerList server = ServerList.valueOf(serverName.toUpperCase());
         switch (server) {
             case TEST:
-                return "https://online.iigvietnam.com/en";
+                return "https://automationintesting.online";
             case DEV:
             case STAGING:
             case LIVE:
-                return "";
+                throw new IllegalArgumentException("No URL configured for server: " + serverName);
             default:
                 throw new IllegalArgumentException("Server is not supported: " + serverName);
         }
     }
 
     /**
-     * Sinh email không trùng, truy vết được: auto_[testName]_[yyyyMMddHHmmss]_[4 ký tự ngẫu nhiên]@yopmail.com.
+     * Sinh email không trùng, truy vết được: auto_[testName]_[yyyyMMddHHmmss]_[4 ký tự ngẫu nhiên]@test.com.
      */
     protected String generateRandomEmail(String testName) {
         String timestamp = LocalDateTime.now().format(TIMESTAMP_FORMAT);
@@ -99,8 +99,11 @@ public class BaseTest {
         return String.join("_", RANDOM_EMAIL_PREFIX, testName, timestamp, randomPart) + RANDOM_EMAIL_DOMAIN;
     }
 
+    /**
+     * Sinh số điện thoại 11 chữ số ngẫu nhiên.
+     */
     protected String getRandomPhoneNumber() {
-        return PHONE_NUMBER_PREFIX + String.format("%03d", RANDOM.nextInt(1000));
+        return PHONE_NUMBER_PREFIX + String.format("%04d", RANDOM.nextInt(10000));
     }
 
     protected void quitBrowserDriver() {

@@ -19,4 +19,11 @@ public class DataFaker {
     public String getFullName() {
         return getFirstName() + " " + getLastName();
     }
+
+    /**
+     * Đoạn văn vài câu (khoảng vài trăm ký tự).
+     */
+    public String getParagraph() {
+        return faker.lorem().paragraph(5);
+    }
 }

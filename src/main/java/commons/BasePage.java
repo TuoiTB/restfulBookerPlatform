@@ -14,7 +14,6 @@ import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import pageui.CommonPageUI;
 
 import java.time.Duration;
 import java.util.List;
@@ -340,17 +339,6 @@ public class BasePage {
         }
     }
 
-    /**
-     * Đóng popup chung của site nếu nó hiện ra trong {@link GlobalConstants#SHORT_TIMEOUT} giây.
-     */
-    protected void closePopupIfDisplayed(WebDriver driver) {
-        if (isElementDisplayedWithin(driver, CommonPageUI.POPUP_CLOSE_BUTTON, shortTimeout)) {
-            waitForElementClickable(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-            clickToElement(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-            waitForElementInvisible(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-        }
-    }
-
     public boolean isElementSelected(WebDriver driver, String locator) {
         return getElement(driver, locator).isSelected();
     }
@@ -435,6 +423,15 @@ public class BasePage {
 
     public void scrollToElementOnTop(WebDriver driver, String locator) {
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", getElement(driver, locator));
+    }
+
+    /**
+     * Cuộn tức thì (bỏ qua smooth scroll của trang) để element nằm giữa màn hình.
+     * Dùng trước khi bấm element bị thanh nav dính (sticky) che.
+     */
+    public void scrollToElementOnCenter(WebDriver driver, String locator) {
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", getElement(driver, locator));
     }
 
     public void scrollToElementOnDown(WebDriver driver, String locator) {

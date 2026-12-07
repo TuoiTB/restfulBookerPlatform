@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
-<suite parallel="none" name="iig-register-exam-ui-automation">
+<suite parallel="none" name="restful-booker-platform-ui-automation">
     <parameter name="server" value="test"/>
-    <parameter name="yopmail" value="https://yopmail.com/"/>
     <listeners>
         <listener class-name="commons.MethodListener"/>
         <listener class-name="reportconfig.AllureTestListener"/>
@@ -11,9 +10,9 @@
     <test name="Run on Chrome - Window 11" preserve-order="true">
         <parameter name="browser" value="chrome"/>
         <classes>
-            <class
-                    name="signup.SignUpFlowTest"/>
+            <class name="login.LoginTest"/>
+            <class name="contact.ContactFormTest"/>
+            <class name="contact.ContactFormDataDrivenTest"/>
         </classes>
     </test>
-
 </suite>

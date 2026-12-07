@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>iig-register-toeic-exam</groupId>
-    <artifactId>iig-register-toeic-exam</artifactId>
+    <groupId>restful-booker-platform</groupId>
+    <artifactId>restful-booker-platform-ui-automation</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
@@ -26,7 +26,7 @@
         <faker.version>1.0.1</faker.version>
         <log4j.version>2.19.0</log4j.version>
         <reportng.version>1.1.4</reportng.version>
-        <apache.version>5.2.5</apache.version>
+        <apache.version>5.3.0</apache.version>
     </properties>
     <!--  Quản lí thư viện  -->
     <dependencies>
@@ -124,6 +124,12 @@
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
+            <version>${apache.version}</version>
+        </dependency>
+        <!-- Đọc file Excel .xlsx (ExcelReader) -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
             <version>${apache.version}</version>
         </dependency>
     </dependencies>
