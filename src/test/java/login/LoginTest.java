@@ -38,13 +38,13 @@ public class LoginTest extends BaseTest {
         driver = getBrowserEnvironment(browserName, serverName);
         adminUsername = TestDataReader.getValue("admin.username");
         adminPassword = TestDataReader.getValue("admin.password");
-        homePage = PageGeneratorManager.getHomePage(driver);
     }
 
     @BeforeMethod
     public void openAdminLoginPage() {
-        homePage.deleteCookies(driver);
-        homePage.openUrl(driver, getBaseUrl());
+        deleteAllCookies();
+        openUrl(getBaseUrl());
+        homePage = PageGeneratorManager.getHomePage(driver);
         adminLoginPage = homePage.clickToAdminLink();
     }
 
@@ -82,33 +82,33 @@ public class LoginTest extends BaseTest {
         adminRoomsPage = adminLoginPage.loginToAdmin(adminUsername, adminPassword);
 
         log.info("Step 02: Verify admin menu displayed");
-        verifyTrue(adminRoomsPage.isAdminMenuDisplayed());
+        verifyTrue(adminRoomsPage.getAdminNav().isDisplayed());
     }
 
     @Test(priority = 3)
     public void keepLoginWhenReopenAdminPage() {
         log.info("Step 01: Login with admin account");
         adminRoomsPage = adminLoginPage.loginToAdmin(adminUsername, adminPassword);
-        Assert.assertTrue(adminRoomsPage.isAdminMenuDisplayed(), "Cannot login, cannot check the login session");
+        Assert.assertTrue(adminRoomsPage.getAdminNav().isDisplayed(), "Cannot login, cannot check the login session");
 
         log.info("Step 02: Go to front page");
-        homePage = adminRoomsPage.clickToFrontPageLink();
+        homePage = adminRoomsPage.getAdminNav().clickToFrontPageLink();
 
         log.info("Step 03: Click to Admin link again");
         adminRoomsPage = homePage.clickToAdminLinkAsLoggedInAdmin();
 
         log.info("Step 04: Verify admin menu displayed without login again");
-        verifyTrue(adminRoomsPage.isAdminMenuDisplayed());
+        verifyTrue(adminRoomsPage.getAdminNav().isDisplayed());
     }
 
     @Test(priority = 4)
     public void logoutFromAdmin() {
         log.info("Step 01: Login with admin account");
         adminRoomsPage = adminLoginPage.loginToAdmin(adminUsername, adminPassword);
-        Assert.assertTrue(adminRoomsPage.isAdminMenuDisplayed(), "Cannot login, cannot test logout");
+        Assert.assertTrue(adminRoomsPage.getAdminNav().isDisplayed(), "Cannot login, cannot test logout");
 
         log.info("Step 02: Click to Logout button");
-        homePage = adminRoomsPage.clickToLogoutButton();
+        homePage = adminRoomsPage.getAdminNav().clickToLogoutButton();
 
         log.info("Step 03: Click to Admin link on front page");
         adminLoginPage = homePage.clickToAdminLink();

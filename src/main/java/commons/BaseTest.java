@@ -76,6 +76,20 @@ public class BaseTest {
         return baseUrl;
     }
 
+    /**
+     * Xoá cookie của domain đang mở, ví dụ để quên phiên đăng nhập. Dùng trong @Before.../@After....
+     */
+    protected void deleteAllCookies() {
+        driver.manage().deleteAllCookies();
+    }
+
+    /**
+     * Mở một URL. Dùng trong @Before.../@After... để đưa trang về trạng thái biết trước.
+     */
+    protected void openUrl(String url) {
+        driver.get(url);
+    }
+
     private String getUrlByServerName(String serverName) {
         ServerList server = ServerList.valueOf(serverName.toUpperCase());
         switch (server) {

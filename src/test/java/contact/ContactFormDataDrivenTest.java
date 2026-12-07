@@ -12,6 +12,7 @@ import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 import pageobjects.HomePageObject;
 import pageobjects.PageGeneratorManager;
+import pageobjects.components.ContactFormComponent;
 import utilities.ExcelReader;
 
 /**
@@ -24,18 +25,20 @@ public class ContactFormDataDrivenTest extends BaseTest {
 
     private WebDriver driver;
     private HomePageObject homePage;
+    private ContactFormComponent contactForm;
 
     @Parameters({"browser", "server"})
     @BeforeClass
     public void beforeClass(String browserName, String serverName) {
         driver = getBrowserEnvironment(browserName, serverName);
-        homePage = PageGeneratorManager.getHomePage(driver);
     }
 
     @BeforeMethod
     public void openHomePage() {
-        homePage.deleteCookies(driver);
-        homePage.openUrl(driver, getBaseUrl());
+        deleteAllCookies();
+        openUrl(getBaseUrl());
+        homePage = PageGeneratorManager.getHomePage(driver);
+        contactForm = homePage.getContactForm();
     }
 
     @DataProvider(name = "contactValidationData")
@@ -63,13 +66,13 @@ public class ContactFormDataDrivenTest extends BaseTest {
                                       String message, String expectedError) {
         log.info("Step 01: [" + caseName + "] Input contact form: name=" + name + ", email=" + email
                 + ", phone=" + phone + ", subject=" + subject);
-        homePage.inputToContactForm(name, email, phone, subject, message);
+        contactForm.inputToAllFields(name, email, phone, subject, message);
 
         log.info("Step 02: [" + caseName + "] Click to Submit button");
-        homePage.clickToContactSubmitButton();
+        contactForm.clickToSubmitButton();
 
         log.info("Step 03: [" + caseName + "] Verify error message '" + expectedError + "' displayed");
-        verifyTrue(homePage.isContactErrorMessageDisplayed(expectedError));
+        verifyTrue(contactForm.isErrorMessageDisplayed(expectedError));
     }
 
     @AfterClass(alwaysRun = true)

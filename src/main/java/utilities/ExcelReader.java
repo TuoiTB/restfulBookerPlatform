@@ -23,9 +23,12 @@ public class ExcelReader {
     private final Map<String, Integer> columns = new HashMap<>();
     private Sheet currentSheet;
 
+    /**
+     * Mở file ở chế độ chỉ đọc (readOnly = true): nếu mở bình thường, POI ghi đè lại file khi đóng workbook.
+     */
     public void switchToSheet(String sheetName) {
         columns.clear();
-        try (Workbook workbook = WorkbookFactory.create(new File(TEST_DATA_EXCEL_PATH))) {
+        try (Workbook workbook = WorkbookFactory.create(new File(TEST_DATA_EXCEL_PATH), null, true)) {
             currentSheet = workbook.getSheet(sheetName);
             if (currentSheet == null) {
                 throw new IllegalArgumentException("Sheet '" + sheetName + "' not found in " + TEST_DATA_EXCEL_PATH);

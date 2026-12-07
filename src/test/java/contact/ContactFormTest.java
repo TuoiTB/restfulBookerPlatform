@@ -11,6 +11,7 @@ import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 import pageobjects.HomePageObject;
 import pageobjects.PageGeneratorManager;
+import pageobjects.components.ContactFormComponent;
 import utilities.DataFaker;
 
 @Epic("Front page")
@@ -21,31 +22,33 @@ public class ContactFormTest extends BaseTest {
     private final DataFaker dataFaker = new DataFaker();
     private WebDriver driver;
     private HomePageObject homePage;
+    private ContactFormComponent contactForm;
 
     @Parameters({"browser", "server"})
     @BeforeClass
     public void beforeClass(String browserName, String serverName) {
         driver = getBrowserEnvironment(browserName, serverName);
-        homePage = PageGeneratorManager.getHomePage(driver);
     }
 
     @BeforeMethod
     public void openHomePage() {
-        homePage.deleteCookies(driver);
-        homePage.openUrl(driver, getBaseUrl());
+        deleteAllCookies();
+        openUrl(getBaseUrl());
+        homePage = PageGeneratorManager.getHomePage(driver);
+        contactForm = homePage.getContactForm();
     }
 
     @Test(priority = 1)
     public void submitWithEmptyData() {
         log.info("Step 01: Click to Submit button of contact form");
-        homePage.clickToContactSubmitButton();
+        contactForm.clickToSubmitButton();
 
         log.info("Step 02: Verify required messages displayed for all fields");
-        verifyTrue(homePage.isContactErrorMessageDisplayed("Name may not be blank"));
-        verifyTrue(homePage.isContactErrorMessageDisplayed("Email may not be blank"));
-        verifyTrue(homePage.isContactErrorMessageDisplayed("Phone may not be blank"));
-        verifyTrue(homePage.isContactErrorMessageDisplayed("Subject may not be blank"));
-        verifyTrue(homePage.isContactErrorMessageDisplayed("Message may not be blank"));
+        verifyTrue(contactForm.isErrorMessageDisplayed("Name may not be blank"));
+        verifyTrue(contactForm.isErrorMessageDisplayed("Email may not be blank"));
+        verifyTrue(contactForm.isErrorMessageDisplayed("Phone may not be blank"));
+        verifyTrue(contactForm.isErrorMessageDisplayed("Subject may not be blank"));
+        verifyTrue(contactForm.isErrorMessageDisplayed("Message may not be blank"));
     }
 
     @Test(priority = 2)
@@ -55,13 +58,13 @@ public class ContactFormTest extends BaseTest {
         String subject = SUBJECT_PREFIX + System.currentTimeMillis();
 
         log.info("Step 01: Input contact form: name=" + name + ", email=" + email + ", subject=" + subject);
-        homePage.inputToContactForm(name, email, getRandomPhoneNumber(), subject, dataFaker.getParagraph());
+        contactForm.inputToAllFields(name, email, getRandomPhoneNumber(), subject, dataFaker.getParagraph());
 
         log.info("Step 02: Click to Submit button");
-        homePage.clickToContactSubmitButton();
+        contactForm.clickToSubmitButton();
 
         log.info("Step 03: Verify thank you message contains the sender name");
-        verifyEquals(homePage.getContactSuccessTitleText(), "Thanks for getting in touch " + name + "!");
+        verifyEquals(contactForm.getSuccessTitleText(), "Thanks for getting in touch " + name + "!");
     }
 
     @AfterClass(alwaysRun = true)

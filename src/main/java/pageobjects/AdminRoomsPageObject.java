@@ -2,35 +2,19 @@ package pageobjects;
 
 import commons.BasePage;
 import org.openqa.selenium.WebDriver;
-import pageui.AdminRoomsPageUI;
+import pageobjects.components.AdminNavComponent;
 
+/**
+ * Trang quản lý phòng (/admin/rooms), trang đầu tiên sau khi đăng nhập admin.
+ */
 public class AdminRoomsPageObject extends BasePage {
-    private final WebDriver driver;
+    private final AdminNavComponent adminNav;
 
     public AdminRoomsPageObject(WebDriver driver) {
-        this.driver = driver;
+        this.adminNav = PageGeneratorManager.getAdminNavComponent(driver);
     }
 
-    /**
-     * Menu quản trị (Report...) chỉ hiện sau khi đăng nhập thành công.
-     */
-    public boolean isAdminMenuDisplayed() {
-        waitForElementVisible(driver, AdminRoomsPageUI.REPORT_LINK);
-        return isElementDisplayed(driver, AdminRoomsPageUI.REPORT_LINK);
-    }
-
-    public HomePageObject clickToFrontPageLink() {
-        waitForElementClickable(driver, AdminRoomsPageUI.FRONT_PAGE_LINK);
-        clickToElement(driver, AdminRoomsPageUI.FRONT_PAGE_LINK);
-        return PageGeneratorManager.getHomePage(driver);
-    }
-
-    /**
-     * Đăng xuất: site xoá cookie token và chuyển về trang chủ.
-     */
-    public HomePageObject clickToLogoutButton() {
-        waitForElementClickable(driver, AdminRoomsPageUI.LOGOUT_BUTTON);
-        clickToElement(driver, AdminRoomsPageUI.LOGOUT_BUTTON);
-        return PageGeneratorManager.getHomePage(driver);
+    public AdminNavComponent getAdminNav() {
+        return adminNav;
     }
 }
