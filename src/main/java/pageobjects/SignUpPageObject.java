@@ -16,11 +16,6 @@ public class SignUpPageObject extends BasePage {
         clickToElement(driver, SignUpPageUI.SIGN_UP_BUTTON);
     }
 
-    public void clickToSignUpLink() {
-        waitForElementClickable(driver, SignUpPageUI.SIGN_UP_LINK);
-        clickToElement(driver, SignUpPageUI.SIGN_UP_LINK);
-    }
-
     public void inputToEmail(String email) {
         waitForElementVisible(driver, SignUpPageUI.EMAIL_TEXTBOX);
         sendKeyToElement(driver, SignUpPageUI.EMAIL_TEXTBOX, email);

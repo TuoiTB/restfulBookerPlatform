@@ -2,7 +2,6 @@ package pageobjects;
 
 import commons.BasePage;
 import org.openqa.selenium.WebDriver;
-import pageui.CommonPageUI;
 import pageui.HomePageUI;
 
 public class HomePageObject extends BasePage {
@@ -12,23 +11,22 @@ public class HomePageObject extends BasePage {
         this.driver = driver;
     }
 
-    public void clickToCreateAccountButton() {
-        closePopupIfDisplayed();
+    public SignUpPageObject clickToCreateAccountButton() {
+        closePopupIfDisplayed(driver);
         waitForElementClickable(driver, HomePageUI.CREATE_ACCOUNT_BUTTON);
         clickToElement(driver, HomePageUI.CREATE_ACCOUNT_BUTTON);
+        return PageGeneratorManager.getSignUpPage(driver);
     }
 
-    public void clickToLoginButton() {
-        closePopupIfDisplayed();
+    public LoginPageObject clickToLoginButton() {
+        closePopupIfDisplayed(driver);
         waitForElementClickable(driver, HomePageUI.LOGIN_BUTTON);
         clickToElement(driver, HomePageUI.LOGIN_BUTTON);
+        return PageGeneratorManager.getLoginPage(driver);
     }
 
-    private void closePopupIfDisplayed() {
-        if (!isElementUndisplayed(driver, CommonPageUI.POPUP_CLOSE_BUTTON)) {
-            waitForElementClickable(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-            clickToElement(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-            waitForElementInvisible(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-        }
+    public String getCurrentUrl() {
+        waitForPageLoaded(driver);
+        return getPageUrl(driver);
     }
 }

@@ -3,7 +3,6 @@
 <suite parallel="none" name="iig-register-exam-ui-automation">
     <parameter name="server" value="test"/>
     <parameter name="yopmail" value="https://yopmail.com/"/>
-    <parameter name="productLink" value="https://online.iigvietnam.com/en"/>
     <listeners>
         <listener class-name="commons.MethodListener"/>
         <listener class-name="reportconfig.AllureTestListener"/>

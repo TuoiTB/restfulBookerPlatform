@@ -2,7 +2,6 @@ package pageobjects;
 
 import commons.BasePage;
 import org.openqa.selenium.WebDriver;
-import pageui.CommonPageUI;
 import pageui.LoginPageUI;
 
 public class LoginPageObject extends BasePage {
@@ -12,15 +11,20 @@ public class LoginPageObject extends BasePage {
         this.driver = driver;
     }
 
-    public void clickToLoginLink() {
-        closePopupIfDisplayed();
-        waitForElementClickable(driver, LoginPageUI.LOGIN_LINK);
-        clickToElement(driver, LoginPageUI.LOGIN_LINK);
-    }
-
+    /**
+     * Bấm Login khi dữ liệu không hợp lệ: trang không chuyển đi, dùng để kiểm tra thông báo lỗi.
+     * Đăng nhập thành công thì dùng {@link #loginToSystem(String, String)}.
+     */
     public void clickToLoginButton() {
         waitForElementClickable(driver, LoginPageUI.LOGIN_BUTTON);
         clickToElement(driver, LoginPageUI.LOGIN_BUTTON);
+    }
+
+    public DashBoardPageObject loginToSystem(String email, String password) {
+        inputToEmail(email);
+        inputToPassword(password);
+        clickToLoginButton();
+        return PageGeneratorManager.getDashBoardPage(driver);
     }
 
     public void inputToEmail(String email) {
@@ -46,13 +50,5 @@ public class LoginPageObject extends BasePage {
     public boolean isLoginErrorMessageDisplayed() {
         waitForElementVisible(driver, LoginPageUI.LOGIN_ERROR_MESSAGE);
         return isElementDisplayed(driver, LoginPageUI.LOGIN_ERROR_MESSAGE);
-    }
-
-    private void closePopupIfDisplayed() {
-        if (!isElementUndisplayed(driver, CommonPageUI.POPUP_CLOSE_BUTTON)) {
-            waitForElementClickable(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-            clickToElement(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-            waitForElementInvisible(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
-        }
     }
 }

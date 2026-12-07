@@ -5,6 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Cookie;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
@@ -13,6 +14,7 @@ import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import pageui.CommonPageUI;
 
 import java.time.Duration;
 import java.util.List;
@@ -79,7 +81,6 @@ public class BasePage {
         for (String id : allIDs) {
             if (!id.equals(windowID)) {
                 driver.switchTo().window(id);
-                sleepInSecond(2);
                 break;
             }
         }
@@ -112,11 +113,22 @@ public class BasePage {
         }
     }
 
-    public void sleepInSecond(long timeout) {
-        try {
-            Thread.sleep(timeout * 1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+    public Set<String> getAllWindowIDs(WebDriver driver) {
+        return driver.getWindowHandles();
+    }
+
+    /**
+     * Chờ có thêm 1 window/tab mới so với windowIDsBefore rồi chuyển sang window/tab mới đó.
+     *
+     * @param windowIDsBefore danh sách id window lấy bằng {@link #getAllWindowIDs(WebDriver)} trước thao tác mở tab mới
+     */
+    public void switchToNewWindow(WebDriver driver, Set<String> windowIDsBefore) {
+        getWait(driver).until(ExpectedConditions.numberOfWindowsToBe(windowIDsBefore.size() + 1));
+        for (String id : driver.getWindowHandles()) {
+            if (!windowIDsBefore.contains(id)) {
+                driver.switchTo().window(id);
+                return;
+            }
         }
     }
 
@@ -219,13 +231,11 @@ public class BasePage {
 
     public void selectItemInCustomDropdown(WebDriver driver, String xpathParent, String xpathChild, String expectedText) {
         getElement(driver, xpathParent).click();
-        sleepInSecond(2);
         clickToItemByText(driver, xpathChild, expectedText);
     }
 
     public void selectItemInCustomDropdownByHover(WebDriver driver, String xpathParent, String xpathChild, String expectedText) {
         hoverToElement(driver, xpathParent);
-        sleepInSecond(2);
         clickToItemByText(driver, xpathChild, expectedText);
     }
 
@@ -235,8 +245,7 @@ public class BasePage {
         for (WebElement item : allItems) {
             if (item.getText().equals(expectedText)) {
                 ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoViewIfNeeded(true);", item);
-                sleepInSecond(5);
-                item.click();
+                getWait(driver).until(ExpectedConditions.elementToBeClickable(item)).click();
                 break;
             }
         }
@@ -306,22 +315,40 @@ public class BasePage {
         return getElement(driver, getDynamicLocator(locator, restParams)).isDisplayed();
     }
 
-    public void setImplicitWait(WebDriver driver, long timeout) {
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(timeout));
-    }
-
     /**
-     * Trả về true nếu element không có trong DOM, hoặc có trong DOM nhưng bị ẩn.
+     * Kiểm tra ngay (không chờ): trả về true nếu element không có trong DOM, hoặc có trong DOM nhưng bị ẩn.
      */
     public boolean isElementUndisplayed(WebDriver driver, String locator) {
-        setImplicitWait(driver, shortTimeout);
         List<WebElement> elements = getListElement(driver, locator);
-        setImplicitWait(driver, longTimeout);
         return elements.isEmpty() || !elements.get(0).isDisplayed();
     }
 
     public boolean isElementUndisplayed(WebDriver driver, String locator, String... restParams) {
         return isElementUndisplayed(driver, getDynamicLocator(locator, restParams));
+    }
+
+    /**
+     * Chờ tối đa timeoutInSecond để element hiển thị. Hết thời gian mà chưa hiển thị thì trả về false, không ném lỗi.
+     * Dùng cho element có thể có hoặc không (popup quảng cáo, banner...).
+     */
+    public boolean isElementDisplayedWithin(WebDriver driver, String locator, long timeoutInSecond) {
+        try {
+            getWait(driver, timeoutInSecond).until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator)));
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Đóng popup chung của site nếu nó hiện ra trong {@link GlobalConstants#SHORT_TIMEOUT} giây.
+     */
+    protected void closePopupIfDisplayed(WebDriver driver) {
+        if (isElementDisplayedWithin(driver, CommonPageUI.POPUP_CLOSE_BUTTON, shortTimeout)) {
+            waitForElementClickable(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
+            clickToElement(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
+            waitForElementInvisible(driver, CommonPageUI.POPUP_CLOSE_BUTTON);
+        }
     }
 
     public boolean isElementSelected(WebDriver driver, String locator) {
@@ -332,8 +359,11 @@ public class BasePage {
         return getElement(driver, locator).isEnabled();
     }
 
+    /**
+     * Chờ iframe sẵn sàng rồi chuyển vào iframe đó.
+     */
     public void switchToFrame(WebDriver driver, String locator) {
-        driver.switchTo().frame(getElement(driver, locator));
+        getWait(driver).until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(getByLocator(locator)));
     }
 
     public void switchToDefaultContent(WebDriver driver) {
@@ -392,21 +422,11 @@ public class BasePage {
 
     public void navigateToUrlByJS(WebDriver driver, String url) {
         ((JavascriptExecutor) driver).executeScript("window.location = '" + url + "'");
-        sleepInSecond(3);
-    }
-
-    public void highlightElement(WebDriver driver, String locator) {
-        WebElement element = getElement(driver, locator);
-        String originalStyle = element.getAttribute("style");
-        ((JavascriptExecutor) driver).executeScript("arguments[0].setAttribute('style', arguments[1])",
-                element, "border: 2px solid red; border-style: dashed;");
-        sleepInSecond(2);
-        ((JavascriptExecutor) driver).executeScript("arguments[0].setAttribute('style', arguments[1])", element, originalStyle);
+        waitForPageLoaded(driver);
     }
 
     public void clickToElementByJS(WebDriver driver, String locator) {
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", getElement(driver, locator));
-        sleepInSecond(3);
     }
 
     public void clickToElementByJS(WebDriver driver, String locator, String... restParams) {
@@ -455,11 +475,18 @@ public class BasePage {
     public boolean isPageLoadedSuccess(WebDriver driver) {
         JavascriptExecutor jsExecutor = (JavascriptExecutor) driver;
         ExpectedCondition<Boolean> jQueryLoad = webDriver ->
-                (Boolean) jsExecutor.executeScript("return (window.jQuery != null) && (jQuery.active === 0);");
+                (Boolean) jsExecutor.executeScript("return (window.jQuery == null) || (jQuery.active === 0);");
         ExpectedCondition<Boolean> jsLoad = webDriver ->
                 jsExecutor.executeScript("return document.readyState").toString().equals("complete");
         WebDriverWait explicitWait = getWait(driver);
         return explicitWait.until(jQueryLoad) && explicitWait.until(jsLoad);
+    }
+
+    /**
+     * Chờ trang tải xong (document.readyState = complete và jQuery không còn request nào).
+     */
+    public void waitForPageLoaded(WebDriver driver) {
+        isPageLoadedSuccess(driver);
     }
 
     public void waitForElementVisible(WebDriver driver, String locator) {
@@ -502,7 +529,20 @@ public class BasePage {
         return getWait(driver).until(ExpectedConditions.alertIsPresent());
     }
 
+    /**
+     * Chờ tới khi condition trả về true, kiểm tra lại sau mỗi pollingInSecond giây.
+     * Dùng cho việc cần thao tác lại mỗi lần kiểm tra, ví dụ bấm refresh hộp thư tới khi có mail.
+     */
+    public void waitForCondition(WebDriver driver, ExpectedCondition<Boolean> condition, long timeoutInSecond,
+                                 long pollingInSecond) {
+        getWait(driver, timeoutInSecond).pollingEvery(Duration.ofSeconds(pollingInSecond)).until(condition);
+    }
+
     private WebDriverWait getWait(WebDriver driver) {
-        return new WebDriverWait(driver, Duration.ofSeconds(longTimeout));
+        return getWait(driver, longTimeout);
+    }
+
+    private WebDriverWait getWait(WebDriver driver, long timeoutInSecond) {
+        return new WebDriverWait(driver, Duration.ofSeconds(timeoutInSecond));
     }
 }

@@ -33,13 +33,12 @@ public class SignUpWithDataDrivenTest extends BaseTest {
         excelReader.switchToSheet(SHEET_NAME);
         fullName = excelReader.getCellData("FirstName", DATA_ROW_INDEX)
                 + " " + excelReader.getCellData("LastName", DATA_ROW_INDEX);
-        email = generateRandomEmail();
+        email = generateRandomEmail("signup");
         password = excelReader.getCellData("Password", DATA_ROW_INDEX);
 
         driver = getBrowserEnvironment(browserName, serverName);
         homePage = PageGeneratorManager.getHomePage(driver);
-        homePage.clickToCreateAccountButton();
-        signUpPage = PageGeneratorManager.getSignUpPage(driver);
+        signUpPage = homePage.clickToCreateAccountButton();
     }
 
     @Test

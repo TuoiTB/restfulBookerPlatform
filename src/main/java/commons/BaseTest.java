@@ -15,21 +15,25 @@ import org.testng.annotations.BeforeSuite;
 
 import java.io.File;
 import java.io.IOException;
-import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Random;
+import java.util.UUID;
 
 /**
  * Các hàm dùng chung cho mọi test class: mở/đóng browser, sinh dữ liệu ngẫu nhiên, soft assert.
  */
 public class BaseTest {
     private static final Random RANDOM = new Random();
-    private static final String RANDOM_EMAIL_PREFIX = "auto-ui-";
+    private static final String RANDOM_EMAIL_PREFIX = "auto";
+    private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
     private static final String RANDOM_EMAIL_DOMAIN = "@yopmail.com";
     private static final String PHONE_NUMBER_PREFIX = "0962065";
     private static final String KEEP_FILE_NAME = "environment.properties";
 
     protected final Logger log;
     private WebDriver driver;
+    private String baseUrl;
 
     protected BaseTest() {
         log = LogManager.getLogger(getClass());
@@ -60,9 +64,16 @@ public class BaseTest {
 
         driver.manage().window().setPosition(new Point(0, 0));
         driver.manage().window().setSize(new Dimension(1920, 1080));
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(GlobalConstants.LONG_TIMEOUT));
-        driver.get(getUrlByServerName(serverName));
+        baseUrl = getUrlByServerName(serverName);
+        driver.get(baseUrl);
         return driver;
+    }
+
+    /**
+     * URL trang chủ của server đang chạy, có sau khi gọi {@link #getBrowserEnvironment(String, String)}.
+     */
+    protected String getBaseUrl() {
+        return baseUrl;
     }
 
     private String getUrlByServerName(String serverName) {
@@ -79,8 +90,13 @@ public class BaseTest {
         }
     }
 
-    protected static String generateRandomEmail() {
-        return RANDOM_EMAIL_PREFIX + RANDOM.nextInt(10000) + RANDOM_EMAIL_DOMAIN;
+    /**
+     * Sinh email không trùng, truy vết được: auto_[testName]_[yyyyMMddHHmmss]_[4 ký tự ngẫu nhiên]@yopmail.com.
+     */
+    protected String generateRandomEmail(String testName) {
+        String timestamp = LocalDateTime.now().format(TIMESTAMP_FORMAT);
+        String randomPart = UUID.randomUUID().toString().substring(0, 4);
+        return String.join("_", RANDOM_EMAIL_PREFIX, testName, timestamp, randomPart) + RANDOM_EMAIL_DOMAIN;
     }
 
     protected String getRandomPhoneNumber() {

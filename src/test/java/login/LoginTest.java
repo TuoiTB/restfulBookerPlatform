@@ -4,20 +4,23 @@ import commons.BaseTest;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import org.openqa.selenium.WebDriver;
-import org.testng.SkipException;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 import pageobjects.DashBoardPageObject;
 import pageobjects.HomePageObject;
 import pageobjects.LoginPageObject;
 import pageobjects.PageGeneratorManager;
-import signup.SignUpFlowTest;
+import utilities.TestDataReader;
 
 @Epic("Account")
 @Feature("Login")
 public class LoginTest extends BaseTest {
+    private static final String INVALID_EMAIL = "email.test";
+    private static final String INVALID_PASSWORD = "1233";
+
     private WebDriver driver;
     private HomePageObject homePage;
     private LoginPageObject loginPage;
@@ -28,8 +31,13 @@ public class LoginTest extends BaseTest {
     public void beforeClass(String browserName, String serverName) {
         driver = getBrowserEnvironment(browserName, serverName);
         homePage = PageGeneratorManager.getHomePage(driver);
-        homePage.clickToLoginButton();
-        loginPage = PageGeneratorManager.getLoginPage(driver);
+    }
+
+    @BeforeMethod
+    public void openLoginForm() {
+        homePage.deleteCookies(driver);
+        homePage.openUrl(driver, getBaseUrl());
+        loginPage = homePage.clickToLoginButton();
     }
 
     @Test(priority = 1)
@@ -43,9 +51,8 @@ public class LoginTest extends BaseTest {
 
     @Test(priority = 2)
     public void loginWithInvalidEmail() {
-        log.info("Step 01: Refresh page and input invalid email");
-        loginPage.refreshCurrentPage(driver);
-        loginPage.inputToEmail("email.test");
+        log.info("Step 01: Input invalid email: " + INVALID_EMAIL);
+        loginPage.inputToEmail(INVALID_EMAIL);
 
         log.info("Step 02: Click to Login button");
         loginPage.clickToLoginButton();
@@ -56,9 +63,9 @@ public class LoginTest extends BaseTest {
 
     @Test(priority = 3)
     public void loginWithEmailNotRegister() {
-        log.info("Step 01: Refresh page and input not registered email");
-        loginPage.refreshCurrentPage(driver);
-        loginPage.inputToEmail("email@test.com");
+        String notRegisteredEmail = generateRandomEmail("login");
+        log.info("Step 01: Input not registered email: " + notRegisteredEmail);
+        loginPage.inputToEmail(notRegisteredEmail);
 
         log.info("Step 02: Click to Login button");
         loginPage.clickToLoginButton();
@@ -69,9 +76,8 @@ public class LoginTest extends BaseTest {
 
     @Test(priority = 4)
     public void loginWithExistEmailAndBlankPassword() {
-        log.info("Step 01: Refresh page and input registered email");
-        loginPage.refreshCurrentPage(driver);
-        loginPage.inputToEmail(getRegisteredEmail());
+        log.info("Step 01: Input registered email");
+        loginPage.inputToEmail(TestDataReader.getValue("login.email"));
 
         log.info("Step 02: Click to Login button");
         loginPage.clickToLoginButton();
@@ -82,12 +88,11 @@ public class LoginTest extends BaseTest {
 
     @Test(priority = 5)
     public void loginWithExistEmailAndInvalidPassword() {
-        log.info("Step 01: Refresh page and input registered email");
-        loginPage.refreshCurrentPage(driver);
-        loginPage.inputToEmail(getRegisteredEmail());
+        log.info("Step 01: Input registered email");
+        loginPage.inputToEmail(TestDataReader.getValue("login.email"));
 
         log.info("Step 02: Input invalid password");
-        loginPage.inputToPassword("1233");
+        loginPage.inputToPassword(INVALID_PASSWORD);
 
         log.info("Step 03: Click to Login button");
         loginPage.clickToLoginButton();
@@ -98,34 +103,16 @@ public class LoginTest extends BaseTest {
 
     @Test(priority = 6)
     public void loginWithValidEmailAndPassword() {
-        log.info("Step 01: Refresh page and input registered email");
-        loginPage.refreshCurrentPage(driver);
-        loginPage.inputToEmail(getRegisteredEmail());
+        log.info("Step 01: Login with registered email and valid password");
+        dashBoardPage = loginPage.loginToSystem(TestDataReader.getValue("login.email"),
+                TestDataReader.getValue("login.password"));
 
-        log.info("Step 02: Input valid password");
-        loginPage.inputToPassword(SignUpFlowTest.PASSWORD);
-
-        log.info("Step 03: Click to Login button");
-        loginPage.clickToLoginButton();
-
-        log.info("Step 04: Verify login successfully");
-        dashBoardPage = PageGeneratorManager.getDashBoardPage(driver);
+        log.info("Step 02: Verify login successfully");
         verifyTrue(dashBoardPage.isLoginSuccessfully());
     }
 
     @AfterClass(alwaysRun = true)
     public void afterClass() {
         quitBrowserDriver();
-    }
-
-    /**
-     * Các case dùng email đã đăng ký cần SignUpFlowTest chạy trước trong cùng suite.
-     */
-    private String getRegisteredEmail() {
-        String email = SignUpFlowTest.getRegisteredEmail();
-        if (email == null) {
-            throw new SkipException("No registered email: run SignUpFlowTest before LoginTest in the same suite");
-        }
-        return email;
     }
 }
