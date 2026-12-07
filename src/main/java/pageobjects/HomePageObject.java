@@ -6,11 +6,10 @@ import pageobjects.components.ContactFormComponent;
 import pageui.HomePageUI;
 
 public class HomePageObject extends BasePage {
-    private final WebDriver driver;
     private final ContactFormComponent contactForm;
 
     public HomePageObject(WebDriver driver) {
-        this.driver = driver;
+        super(driver);
         this.contactForm = PageGeneratorManager.getContactFormComponent(driver);
     }
 
@@ -22,8 +21,8 @@ public class HomePageObject extends BasePage {
      * Bấm link Admin khi chưa đăng nhập: site mở form đăng nhập.
      */
     public AdminLoginPageObject clickToAdminLink() {
-        waitForElementClickable(driver, HomePageUI.ADMIN_LINK);
-        clickToElement(driver, HomePageUI.ADMIN_LINK);
+        waitForElementClickable(HomePageUI.ADMIN_LINK);
+        clickToElement(HomePageUI.ADMIN_LINK);
         return PageGeneratorManager.getAdminLoginPage(driver);
     }
 
@@ -31,8 +30,8 @@ public class HomePageObject extends BasePage {
      * Bấm link Admin khi đã đăng nhập: site vào thẳng trang quản lý phòng.
      */
     public AdminRoomsPageObject clickToAdminLinkAsLoggedInAdmin() {
-        waitForElementClickable(driver, HomePageUI.ADMIN_LINK);
-        clickToElement(driver, HomePageUI.ADMIN_LINK);
+        waitForElementClickable(HomePageUI.ADMIN_LINK);
+        clickToElement(HomePageUI.ADMIN_LINK);
         return PageGeneratorManager.getAdminRoomsPage(driver);
     }
 }

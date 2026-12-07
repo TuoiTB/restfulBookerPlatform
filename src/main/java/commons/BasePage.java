@@ -25,51 +25,59 @@ import java.util.Set;
  * Việc chuẩn bị trạng thái cho test (xoá cookie, mở URL) dùng hàm của {@link BaseTest}.
  */
 public abstract class BasePage {
+    protected final WebDriver driver;
     private final long longTimeout = GlobalConstants.LONG_TIMEOUT;
     private final long shortTimeout = GlobalConstants.SHORT_TIMEOUT;
 
-    protected void openUrl(WebDriver driver, String url) {
+    /**
+     * Page object/component truyền driver lên đây một lần; mọi hàm bên dưới dùng driver này.
+     */
+    protected BasePage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    protected void openUrl(String url) {
         driver.get(url);
     }
 
-    protected String getPageTitle(WebDriver driver) {
+    protected String getPageTitle() {
         return driver.getTitle();
     }
 
-    protected String getPageUrl(WebDriver driver) {
+    protected String getPageUrl() {
         return driver.getCurrentUrl();
     }
 
-    protected String getPageSource(WebDriver driver) {
+    protected String getPageSource() {
         return driver.getPageSource();
     }
 
-    protected void backToPage(WebDriver driver) {
+    protected void backToPage() {
         driver.navigate().back();
     }
 
-    protected void refreshCurrentPage(WebDriver driver) {
+    protected void refreshCurrentPage() {
         driver.navigate().refresh();
     }
 
-    protected void forwardToPage(WebDriver driver) {
+    protected void forwardToPage() {
         driver.navigate().forward();
     }
 
-    protected void acceptToAlert(WebDriver driver) {
-        waitForAlertPresence(driver).accept();
+    protected void acceptToAlert() {
+        waitForAlertPresence().accept();
     }
 
-    protected void cancelToAlert(WebDriver driver) {
-        waitForAlertPresence(driver).dismiss();
+    protected void cancelToAlert() {
+        waitForAlertPresence().dismiss();
     }
 
-    protected String getAlertText(WebDriver driver) {
-        return waitForAlertPresence(driver).getText();
+    protected String getAlertText() {
+        return waitForAlertPresence().getText();
     }
 
-    protected void sendKeyToAlert(WebDriver driver, String textToSend) {
-        waitForAlertPresence(driver).sendKeys(textToSend);
+    protected void sendKeyToAlert(String textToSend) {
+        waitForAlertPresence().sendKeys(textToSend);
     }
 
     /**
@@ -77,7 +85,7 @@ public abstract class BasePage {
      *
      * @param windowID id của window đang đứng, lấy bằng {@code driver.getWindowHandle()}
      */
-    protected void switchToWindowById(WebDriver driver, String windowID) {
+    protected void switchToWindowById(String windowID) {
         Set<String> allIDs = driver.getWindowHandles();
         for (String id : allIDs) {
             if (!id.equals(windowID)) {
@@ -90,7 +98,7 @@ public abstract class BasePage {
     /**
      * Chuyển sang window/tab có title đúng bằng expectedTitle. Dùng được với 2 window/tab trở lên.
      */
-    protected void switchToWindowByTitle(WebDriver driver, String expectedTitle) {
+    protected void switchToWindowByTitle(String expectedTitle) {
         Set<String> allIDs = driver.getWindowHandles();
         for (String id : allIDs) {
             driver.switchTo().window(id);
@@ -104,7 +112,7 @@ public abstract class BasePage {
     /**
      * Đóng hết các window/tab, trừ window/tab có id expectedID.
      */
-    protected void closeAllWindowWithoutExpectedID(WebDriver driver, String expectedID) {
+    protected void closeAllWindowWithoutExpectedID(String expectedID) {
         Set<String> allIDs = driver.getWindowHandles();
         for (String id : allIDs) {
             if (!id.equals(expectedID)) {
@@ -114,17 +122,17 @@ public abstract class BasePage {
         }
     }
 
-    protected Set<String> getAllWindowIDs(WebDriver driver) {
+    protected Set<String> getAllWindowIDs() {
         return driver.getWindowHandles();
     }
 
     /**
      * Chờ có thêm 1 window/tab mới so với windowIDsBefore rồi chuyển sang window/tab mới đó.
      *
-     * @param windowIDsBefore danh sách id window lấy bằng {@link #getAllWindowIDs(WebDriver)} trước thao tác mở tab mới
+     * @param windowIDsBefore danh sách id window lấy bằng {@link #getAllWindowIDs()} trước thao tác mở tab mới
      */
-    protected void switchToNewWindow(WebDriver driver, Set<String> windowIDsBefore) {
-        getWait(driver).until(ExpectedConditions.numberOfWindowsToBe(windowIDsBefore.size() + 1));
+    protected void switchToNewWindow(Set<String> windowIDsBefore) {
+        getWait().until(ExpectedConditions.numberOfWindowsToBe(windowIDsBefore.size() + 1));
         for (String id : driver.getWindowHandles()) {
             if (!windowIDsBefore.contains(id)) {
                 driver.switchTo().window(id);
@@ -137,17 +145,17 @@ public abstract class BasePage {
         return String.format(locator, (Object[]) restParams);
     }
 
-    protected Set<Cookie> getBrowserCookies(WebDriver driver) {
+    protected Set<Cookie> getBrowserCookies() {
         return driver.manage().getCookies();
     }
 
-    protected void setCookies(WebDriver driver, Set<Cookie> cookies) {
+    protected void setCookies(Set<Cookie> cookies) {
         for (Cookie cookie : cookies) {
             driver.manage().addCookie(cookie);
         }
     }
 
-    protected void deleteCookies(WebDriver driver) {
+    protected void deleteCookies() {
         driver.manage().deleteAllCookies();
     }
 
@@ -180,368 +188,367 @@ public abstract class BasePage {
         }
     }
 
-    protected WebElement getElement(WebDriver driver, String locator) {
+    protected WebElement getElement(String locator) {
         return driver.findElement(getByLocator(locator));
     }
 
-    protected List<WebElement> getListElement(WebDriver driver, String locator) {
+    protected List<WebElement> getListElement(String locator) {
         return driver.findElements(getByLocator(locator));
     }
 
-    protected List<WebElement> getListElement(WebDriver driver, String locator, String... restParams) {
+    protected List<WebElement> getListElement(String locator, String... restParams) {
         return driver.findElements(getByLocator(getDynamicLocator(locator, restParams)));
     }
 
-    protected void clickToElement(WebDriver driver, String locator) {
-        getElement(driver, locator).click();
+    protected void clickToElement(String locator) {
+        getElement(locator).click();
     }
 
-    protected void clickToElement(WebDriver driver, String locator, String... restParams) {
-        getElement(driver, getDynamicLocator(locator, restParams)).click();
+    protected void clickToElement(String locator, String... restParams) {
+        getElement(getDynamicLocator(locator, restParams)).click();
     }
 
-    protected void clickToElement(WebDriver driver, WebElement element) {
+    protected void clickToElement(WebElement element) {
         element.click();
     }
 
-    protected void sendKeyToElement(WebDriver driver, String locator, String valueToSend) {
-        getElement(driver, locator).clear();
-        getElement(driver, locator).sendKeys(valueToSend);
+    protected void sendKeyToElement(String locator, String valueToSend) {
+        getElement(locator).clear();
+        getElement(locator).sendKeys(valueToSend);
     }
 
-    protected void sendKeyToElement(WebDriver driver, String locator, String valueToSend, String... restParams) {
-        getElement(driver, getDynamicLocator(locator, restParams)).clear();
-        getElement(driver, getDynamicLocator(locator, restParams)).sendKeys(valueToSend);
+    protected void sendKeyToElement(String locator, String valueToSend, String... restParams) {
+        getElement(getDynamicLocator(locator, restParams)).clear();
+        getElement(getDynamicLocator(locator, restParams)).sendKeys(valueToSend);
     }
 
-    protected void selectDropdown(WebDriver driver, String locator, String itemText) {
-        new Select(getElement(driver, locator)).selectByVisibleText(itemText);
+    protected void selectDropdown(String locator, String itemText) {
+        new Select(getElement(locator)).selectByVisibleText(itemText);
     }
 
-    protected void selectDropdown(WebDriver driver, String locator, String itemText, String... restParams) {
-        new Select(getElement(driver, getDynamicLocator(locator, restParams))).selectByVisibleText(itemText);
+    protected void selectDropdown(String locator, String itemText, String... restParams) {
+        new Select(getElement(getDynamicLocator(locator, restParams))).selectByVisibleText(itemText);
     }
 
-    protected String getFirstSelectedOptionText(WebDriver driver, String locator) {
-        return new Select(getElement(driver, locator)).getFirstSelectedOption().getText();
+    protected String getFirstSelectedOptionText(String locator) {
+        return new Select(getElement(locator)).getFirstSelectedOption().getText();
     }
 
-    protected boolean isDropdownMultiple(WebDriver driver, String locator) {
-        return new Select(getElement(driver, locator)).isMultiple();
+    protected boolean isDropdownMultiple(String locator) {
+        return new Select(getElement(locator)).isMultiple();
     }
 
-    protected void selectItemInCustomDropdown(WebDriver driver, String xpathParent, String xpathChild, String expectedText) {
-        getElement(driver, xpathParent).click();
-        clickToItemByText(driver, xpathChild, expectedText);
+    protected void selectItemInCustomDropdown(String xpathParent, String xpathChild, String expectedText) {
+        getElement(xpathParent).click();
+        clickToItemByText(xpathChild, expectedText);
     }
 
-    protected void selectItemInCustomDropdownByHover(WebDriver driver, String xpathParent, String xpathChild, String expectedText) {
-        hoverToElement(driver, xpathParent);
-        clickToItemByText(driver, xpathChild, expectedText);
+    protected void selectItemInCustomDropdownByHover(String xpathParent, String xpathChild, String expectedText) {
+        hoverToElement(xpathParent);
+        clickToItemByText(xpathChild, expectedText);
     }
 
-    private void clickToItemByText(WebDriver driver, String xpathChild, String expectedText) {
-        List<WebElement> allItems = getWait(driver)
+    private void clickToItemByText(String xpathChild, String expectedText) {
+        List<WebElement> allItems = getWait()
                 .until(ExpectedConditions.presenceOfAllElementsLocatedBy(getByLocator(xpathChild)));
         for (WebElement item : allItems) {
             if (item.getText().equals(expectedText)) {
                 ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoViewIfNeeded(true);", item);
-                getWait(driver).until(ExpectedConditions.elementToBeClickable(item)).click();
+                getWait().until(ExpectedConditions.elementToBeClickable(item)).click();
                 break;
             }
         }
     }
 
-    protected String getElementText(WebDriver driver, String locator) {
-        return getElement(driver, locator).getText();
+    protected String getElementText(String locator) {
+        return getElement(locator).getText();
     }
 
-    protected String getElementText(WebDriver driver, String locator, String... restParams) {
-        return getElement(driver, getDynamicLocator(locator, restParams)).getText();
+    protected String getElementText(String locator, String... restParams) {
+        return getElement(getDynamicLocator(locator, restParams)).getText();
     }
 
-    protected String getElementAttribute(WebDriver driver, String locator, String attributeName) {
-        return getElement(driver, locator).getAttribute(attributeName);
+    protected String getElementAttribute(String locator, String attributeName) {
+        return getElement(locator).getAttribute(attributeName);
     }
 
-    protected String getElementAttribute(WebDriver driver, String locator, String attributeName, String... restParams) {
-        return getElement(driver, getDynamicLocator(locator, restParams)).getAttribute(attributeName);
+    protected String getElementAttribute(String locator, String attributeName, String... restParams) {
+        return getElement(getDynamicLocator(locator, restParams)).getAttribute(attributeName);
     }
 
-    protected String getElementCssValue(WebDriver driver, String locator, String propertyName) {
-        return getElement(driver, locator).getCssValue(propertyName);
+    protected String getElementCssValue(String locator, String propertyName) {
+        return getElement(locator).getCssValue(propertyName);
     }
 
     protected String getHexColorByRGBA(String rgbaColor) {
         return Color.fromString(rgbaColor).asHex().toUpperCase();
     }
 
-    protected int getListElementSize(WebDriver driver, String locator) {
-        return getListElement(driver, locator).size();
+    protected int getListElementSize(String locator) {
+        return getListElement(locator).size();
     }
 
-    protected int getListElementSize(WebDriver driver, String locator, String... restParams) {
-        return getListElement(driver, getDynamicLocator(locator, restParams)).size();
+    protected int getListElementSize(String locator, String... restParams) {
+        return getListElement(getDynamicLocator(locator, restParams)).size();
     }
 
-    protected void checkToCheckboxOrRadio(WebDriver driver, String locator) {
-        if (!isElementSelected(driver, locator)) {
-            clickToElement(driver, locator);
+    protected void checkToCheckboxOrRadio(String locator) {
+        if (!isElementSelected(locator)) {
+            clickToElement(locator);
         }
     }
 
-    protected void checkToCheckboxOrRadio(WebDriver driver, String locator, String... restParams) {
-        if (!isElementSelected(driver, getDynamicLocator(locator, restParams))) {
-            clickToElement(driver, getDynamicLocator(locator, restParams));
+    protected void checkToCheckboxOrRadio(String locator, String... restParams) {
+        if (!isElementSelected(getDynamicLocator(locator, restParams))) {
+            clickToElement(getDynamicLocator(locator, restParams));
         }
     }
 
-    protected void uncheckToCheckbox(WebDriver driver, String locator) {
-        if (isElementSelected(driver, locator)) {
-            clickToElement(driver, locator);
+    protected void uncheckToCheckbox(String locator) {
+        if (isElementSelected(locator)) {
+            clickToElement(locator);
         }
     }
 
-    protected void uncheckToCheckbox(WebDriver driver, String locator, String... restParams) {
-        if (isElementSelected(driver, getDynamicLocator(locator, restParams))) {
-            clickToElement(driver, getDynamicLocator(locator, restParams));
+    protected void uncheckToCheckbox(String locator, String... restParams) {
+        if (isElementSelected(getDynamicLocator(locator, restParams))) {
+            clickToElement(getDynamicLocator(locator, restParams));
         }
     }
 
-    protected boolean isElementDisplayed(WebDriver driver, String locator) {
-        return getElement(driver, locator).isDisplayed();
+    protected boolean isElementDisplayed(String locator) {
+        return getElement(locator).isDisplayed();
     }
 
-    protected boolean isElementDisplayed(WebDriver driver, String locator, String... restParams) {
-        return getElement(driver, getDynamicLocator(locator, restParams)).isDisplayed();
+    protected boolean isElementDisplayed(String locator, String... restParams) {
+        return getElement(getDynamicLocator(locator, restParams)).isDisplayed();
     }
 
     /**
      * Kiểm tra ngay (không chờ): trả về true nếu element không có trong DOM, hoặc có trong DOM nhưng bị ẩn.
      */
-    protected boolean isElementUndisplayed(WebDriver driver, String locator) {
-        List<WebElement> elements = getListElement(driver, locator);
+    protected boolean isElementUndisplayed(String locator) {
+        List<WebElement> elements = getListElement(locator);
         return elements.isEmpty() || !elements.get(0).isDisplayed();
     }
 
-    protected boolean isElementUndisplayed(WebDriver driver, String locator, String... restParams) {
-        return isElementUndisplayed(driver, getDynamicLocator(locator, restParams));
+    protected boolean isElementUndisplayed(String locator, String... restParams) {
+        return isElementUndisplayed(getDynamicLocator(locator, restParams));
     }
 
     /**
      * Chờ tối đa timeoutInSecond để element hiển thị. Hết thời gian mà chưa hiển thị thì trả về false, không ném lỗi.
      * Dùng cho element có thể có hoặc không (popup quảng cáo, banner...).
      */
-    protected boolean isElementDisplayedWithin(WebDriver driver, String locator, long timeoutInSecond) {
+    protected boolean isElementDisplayedWithin(String locator, long timeoutInSecond) {
         try {
-            getWait(driver, timeoutInSecond).until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator)));
+            getWait(timeoutInSecond).until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator)));
             return true;
         } catch (TimeoutException e) {
             return false;
         }
     }
 
-    protected boolean isElementSelected(WebDriver driver, String locator) {
-        return getElement(driver, locator).isSelected();
+    protected boolean isElementSelected(String locator) {
+        return getElement(locator).isSelected();
     }
 
-    protected boolean isElementEnabled(WebDriver driver, String locator) {
-        return getElement(driver, locator).isEnabled();
+    protected boolean isElementEnabled(String locator) {
+        return getElement(locator).isEnabled();
     }
 
     /**
      * Chờ iframe sẵn sàng rồi chuyển vào iframe đó.
      */
-    protected void switchToFrame(WebDriver driver, String locator) {
-        getWait(driver).until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(getByLocator(locator)));
+    protected void switchToFrame(String locator) {
+        getWait().until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(getByLocator(locator)));
     }
 
-    protected void switchToDefaultContent(WebDriver driver) {
+    protected void switchToDefaultContent() {
         driver.switchTo().defaultContent();
     }
 
-    protected void hoverToElement(WebDriver driver, String locator) {
-        new Actions(driver).moveToElement(getElement(driver, locator)).perform();
+    protected void hoverToElement(String locator) {
+        new Actions(driver).moveToElement(getElement(locator)).perform();
     }
 
-    protected void hoverToElement(WebDriver driver, String locator, String... restParams) {
-        new Actions(driver).moveToElement(getElement(driver, getDynamicLocator(locator, restParams))).perform();
+    protected void hoverToElement(String locator, String... restParams) {
+        new Actions(driver).moveToElement(getElement(getDynamicLocator(locator, restParams))).perform();
     }
 
-    protected void doubleClickToElement(WebDriver driver, String locator) {
-        new Actions(driver).doubleClick(getElement(driver, locator)).perform();
+    protected void doubleClickToElement(String locator) {
+        new Actions(driver).doubleClick(getElement(locator)).perform();
     }
 
-    protected void rightClickToElement(WebDriver driver, String locator) {
-        new Actions(driver).contextClick(getElement(driver, locator)).perform();
+    protected void rightClickToElement(String locator) {
+        new Actions(driver).contextClick(getElement(locator)).perform();
     }
 
-    protected void dragAndDropToElement(WebDriver driver, String sourceXpath, String targetXpath) {
-        new Actions(driver).dragAndDrop(getElement(driver, sourceXpath), getElement(driver, targetXpath)).perform();
+    protected void dragAndDropToElement(String sourceXpath, String targetXpath) {
+        new Actions(driver).dragAndDrop(getElement(sourceXpath), getElement(targetXpath)).perform();
     }
 
-    protected void sendKeyboardToElement(WebDriver driver, String locator, Keys key) {
-        new Actions(driver).sendKeys(getElement(driver, locator), key).perform();
+    protected void sendKeyboardToElement(String locator, Keys key) {
+        new Actions(driver).sendKeys(getElement(locator), key).perform();
     }
 
-    protected void pressEnterKey(WebDriver driver) {
+    protected void pressEnterKey() {
         new Actions(driver).keyDown(Keys.ENTER).perform();
     }
 
-    protected void pressTabKey(WebDriver driver) {
+    protected void pressTabKey() {
         new Actions(driver).keyDown(Keys.TAB).perform();
     }
 
-    protected Object executeForBrowser(WebDriver driver, String javaScript) {
+    protected Object executeForBrowser(String javaScript) {
         return ((JavascriptExecutor) driver).executeScript(javaScript);
     }
 
-    protected String getInnerText(WebDriver driver) {
+    protected String getInnerText() {
         return (String) ((JavascriptExecutor) driver).executeScript("return document.documentElement.innerText;");
     }
 
-    protected boolean isExpectedTextInInnerText(WebDriver driver, String expectedText) {
+    protected boolean isExpectedTextInInnerText(String expectedText) {
         String actualText = (String) ((JavascriptExecutor) driver)
                 .executeScript("return document.documentElement.innerText.match('" + expectedText + "')[0];");
         return actualText.equals(expectedText);
     }
 
-    protected void scrollToBottomPage(WebDriver driver) {
+    protected void scrollToBottomPage() {
         ((JavascriptExecutor) driver).executeScript("window.scrollBy(0,document.body.scrollHeight)");
     }
 
-    protected void navigateToUrlByJS(WebDriver driver, String url) {
+    protected void navigateToUrlByJS(String url) {
         ((JavascriptExecutor) driver).executeScript("window.location = '" + url + "'");
-        waitForPageLoaded(driver);
+        waitForPageLoaded();
     }
 
-    protected void clickToElementByJS(WebDriver driver, String locator) {
-        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", getElement(driver, locator));
+    protected void clickToElementByJS(String locator) {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", getElement(locator));
     }
 
-    protected void clickToElementByJS(WebDriver driver, String locator, String... restParams) {
-        clickToElementByJS(driver, getDynamicLocator(locator, restParams));
+    protected void clickToElementByJS(String locator, String... restParams) {
+        clickToElementByJS(getDynamicLocator(locator, restParams));
     }
 
-    protected void scrollToElementOnTop(WebDriver driver, String locator) {
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", getElement(driver, locator));
+    protected void scrollToElementOnTop(String locator) {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", getElement(locator));
     }
 
     /**
      * Cuộn tức thì (bỏ qua smooth scroll của trang) để element nằm giữa màn hình.
      * Dùng trước khi bấm element bị thanh nav dính (sticky) che.
      */
-    protected void scrollToElementOnCenter(WebDriver driver, String locator) {
+    protected void scrollToElementOnCenter(String locator) {
         ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", getElement(driver, locator));
+                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", getElement(locator));
     }
 
-    protected void scrollToElementOnDown(WebDriver driver, String locator) {
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(false);", getElement(driver, locator));
+    protected void scrollToElementOnDown(String locator) {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(false);", getElement(locator));
     }
 
-    protected void setAttributeInDOM(WebDriver driver, String locator, String attributeName, String attributeValue) {
+    protected void setAttributeInDOM(String locator, String attributeName, String attributeValue) {
         ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].setAttribute('" + attributeName + "', '" + attributeValue + "');", getElement(driver, locator));
+                "arguments[0].setAttribute('" + attributeName + "', '" + attributeValue + "');", getElement(locator));
     }
 
-    protected void removeAttributeInDOM(WebDriver driver, String locator, String attributeRemove) {
+    protected void removeAttributeInDOM(String locator, String attributeRemove) {
         ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].removeAttribute('" + attributeRemove + "');", getElement(driver, locator));
+                "arguments[0].removeAttribute('" + attributeRemove + "');", getElement(locator));
     }
 
-    protected void sendKeyToElementByJS(WebDriver driver, String locator, String value) {
+    protected void sendKeyToElementByJS(String locator, String value) {
         ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].setAttribute('value', '" + value + "')", getElement(driver, locator));
+                "arguments[0].setAttribute('value', '" + value + "')", getElement(locator));
     }
 
-    protected String getAttributeInDOM(WebDriver driver, String locator, String attributeName) {
+    protected String getAttributeInDOM(String locator, String attributeName) {
         return (String) ((JavascriptExecutor) driver).executeScript(
-                "return arguments[0].getAttribute('" + attributeName + "');", getElement(driver, locator));
+                "return arguments[0].getAttribute('" + attributeName + "');", getElement(locator));
     }
 
-    protected String getElementValidationMessage(WebDriver driver, String locator) {
+    protected String getElementValidationMessage(String locator) {
         return (String) ((JavascriptExecutor) driver).executeScript(
-                "return arguments[0].validationMessage;", getElement(driver, locator));
+                "return arguments[0].validationMessage;", getElement(locator));
     }
 
-    protected boolean isImageLoaded(WebDriver driver, String locator) {
+    protected boolean isImageLoaded(String locator) {
         return (boolean) ((JavascriptExecutor) driver).executeScript(
                 "return arguments[0].complete && typeof arguments[0]."
-                + "naturalWidth != 'undefined' && arguments[0].naturalWidth > 0", getElement(driver, locator));
+                + "naturalWidth != 'undefined' && arguments[0].naturalWidth > 0", getElement(locator));
     }
 
-    protected boolean isPageLoadedSuccess(WebDriver driver) {
+    protected boolean isPageLoadedSuccess() {
         JavascriptExecutor jsExecutor = (JavascriptExecutor) driver;
         ExpectedCondition<Boolean> jQueryLoad = webDriver ->
                 (Boolean) jsExecutor.executeScript("return (window.jQuery == null) || (jQuery.active === 0);");
         ExpectedCondition<Boolean> jsLoad = webDriver ->
                 jsExecutor.executeScript("return document.readyState").toString().equals("complete");
-        WebDriverWait explicitWait = getWait(driver);
+        WebDriverWait explicitWait = getWait();
         return explicitWait.until(jQueryLoad) && explicitWait.until(jsLoad);
     }
 
     /**
      * Chờ trang tải xong (document.readyState = complete và jQuery không còn request nào).
      */
-    protected void waitForPageLoaded(WebDriver driver) {
-        isPageLoadedSuccess(driver);
+    protected void waitForPageLoaded() {
+        isPageLoadedSuccess();
     }
 
-    protected void waitForElementVisible(WebDriver driver, String locator) {
-        getWait(driver).until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator)));
+    protected void waitForElementVisible(String locator) {
+        getWait().until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator)));
     }
 
-    protected void waitForElementVisible(WebDriver driver, String locator, String... restParams) {
-        waitForElementVisible(driver, getDynamicLocator(locator, restParams));
+    protected void waitForElementVisible(String locator, String... restParams) {
+        waitForElementVisible(getDynamicLocator(locator, restParams));
     }
 
-    protected void waitForElementPresence(WebDriver driver, String locator) {
-        getWait(driver).until(ExpectedConditions.presenceOfElementLocated(getByLocator(locator)));
+    protected void waitForElementPresence(String locator) {
+        getWait().until(ExpectedConditions.presenceOfElementLocated(getByLocator(locator)));
     }
 
-    protected void waitForListElementVisible(WebDriver driver, String locator) {
-        getWait(driver).until(ExpectedConditions.visibilityOfAllElementsLocatedBy(getByLocator(locator)));
+    protected void waitForListElementVisible(String locator) {
+        getWait().until(ExpectedConditions.visibilityOfAllElementsLocatedBy(getByLocator(locator)));
     }
 
-    protected void waitForListElementVisible(WebDriver driver, String locator, String... restParams) {
-        waitForListElementVisible(driver, getDynamicLocator(locator, restParams));
+    protected void waitForListElementVisible(String locator, String... restParams) {
+        waitForListElementVisible(getDynamicLocator(locator, restParams));
     }
 
-    protected void waitForElementClickable(WebDriver driver, String locator) {
-        getWait(driver).until(ExpectedConditions.elementToBeClickable(getByLocator(locator)));
+    protected void waitForElementClickable(String locator) {
+        getWait().until(ExpectedConditions.elementToBeClickable(getByLocator(locator)));
     }
 
-    protected void waitForElementClickable(WebDriver driver, String locator, String... restParams) {
-        waitForElementClickable(driver, getDynamicLocator(locator, restParams));
+    protected void waitForElementClickable(String locator, String... restParams) {
+        waitForElementClickable(getDynamicLocator(locator, restParams));
     }
 
-    protected void waitForElementClickable(WebDriver driver, WebElement element) {
-        getWait(driver).until(ExpectedConditions.elementToBeClickable(element));
+    protected void waitForElementClickable(WebElement element) {
+        getWait().until(ExpectedConditions.elementToBeClickable(element));
     }
 
-    protected void waitForElementInvisible(WebDriver driver, String locator) {
-        getWait(driver).until(ExpectedConditions.invisibilityOfElementLocated(getByLocator(locator)));
+    protected void waitForElementInvisible(String locator) {
+        getWait().until(ExpectedConditions.invisibilityOfElementLocated(getByLocator(locator)));
     }
 
-    protected Alert waitForAlertPresence(WebDriver driver) {
-        return getWait(driver).until(ExpectedConditions.alertIsPresent());
+    protected Alert waitForAlertPresence() {
+        return getWait().until(ExpectedConditions.alertIsPresent());
     }
 
     /**
      * Chờ tới khi condition trả về true, kiểm tra lại sau mỗi pollingInSecond giây.
      * Dùng cho việc cần thao tác lại mỗi lần kiểm tra, ví dụ bấm refresh hộp thư tới khi có mail.
      */
-    protected void waitForCondition(WebDriver driver, ExpectedCondition<Boolean> condition, long timeoutInSecond,
-                                 long pollingInSecond) {
-        getWait(driver, timeoutInSecond).pollingEvery(Duration.ofSeconds(pollingInSecond)).until(condition);
+    protected void waitForCondition(ExpectedCondition<Boolean> condition, long timeoutInSecond, long pollingInSecond) {
+        getWait(timeoutInSecond).pollingEvery(Duration.ofSeconds(pollingInSecond)).until(condition);
     }
 
-    private WebDriverWait getWait(WebDriver driver) {
-        return getWait(driver, longTimeout);
+    private WebDriverWait getWait() {
+        return getWait(longTimeout);
     }
 
-    private WebDriverWait getWait(WebDriver driver, long timeoutInSecond) {
+    private WebDriverWait getWait(long timeoutInSecond) {
         return new WebDriverWait(driver, Duration.ofSeconds(timeoutInSecond));
     }
 }

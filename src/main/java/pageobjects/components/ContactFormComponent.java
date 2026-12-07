@@ -8,35 +8,33 @@ import pageui.components.ContactFormComponentUI;
  * Form Contact ở trang chủ. Lấy qua {@code homePage.getContactForm()}.
  */
 public class ContactFormComponent extends BasePage {
-    private final WebDriver driver;
-
     public ContactFormComponent(WebDriver driver) {
-        this.driver = driver;
+        super(driver);
     }
 
     public void inputToName(String name) {
-        waitForElementVisible(driver, ContactFormComponentUI.NAME_TEXTBOX);
-        sendKeyToElement(driver, ContactFormComponentUI.NAME_TEXTBOX, name);
+        waitForElementVisible(ContactFormComponentUI.NAME_TEXTBOX);
+        sendKeyToElement(ContactFormComponentUI.NAME_TEXTBOX, name);
     }
 
     public void inputToEmail(String email) {
-        waitForElementVisible(driver, ContactFormComponentUI.EMAIL_TEXTBOX);
-        sendKeyToElement(driver, ContactFormComponentUI.EMAIL_TEXTBOX, email);
+        waitForElementVisible(ContactFormComponentUI.EMAIL_TEXTBOX);
+        sendKeyToElement(ContactFormComponentUI.EMAIL_TEXTBOX, email);
     }
 
     public void inputToPhone(String phone) {
-        waitForElementVisible(driver, ContactFormComponentUI.PHONE_TEXTBOX);
-        sendKeyToElement(driver, ContactFormComponentUI.PHONE_TEXTBOX, phone);
+        waitForElementVisible(ContactFormComponentUI.PHONE_TEXTBOX);
+        sendKeyToElement(ContactFormComponentUI.PHONE_TEXTBOX, phone);
     }
 
     public void inputToSubject(String subject) {
-        waitForElementVisible(driver, ContactFormComponentUI.SUBJECT_TEXTBOX);
-        sendKeyToElement(driver, ContactFormComponentUI.SUBJECT_TEXTBOX, subject);
+        waitForElementVisible(ContactFormComponentUI.SUBJECT_TEXTBOX);
+        sendKeyToElement(ContactFormComponentUI.SUBJECT_TEXTBOX, subject);
     }
 
     public void inputToMessage(String message) {
-        waitForElementVisible(driver, ContactFormComponentUI.MESSAGE_TEXTAREA);
-        sendKeyToElement(driver, ContactFormComponentUI.MESSAGE_TEXTAREA, message);
+        waitForElementVisible(ContactFormComponentUI.MESSAGE_TEXTAREA);
+        sendKeyToElement(ContactFormComponentUI.MESSAGE_TEXTAREA, message);
     }
 
     /**
@@ -51,18 +49,18 @@ public class ContactFormComponent extends BasePage {
     }
 
     public void clickToSubmitButton() {
-        waitForElementClickable(driver, ContactFormComponentUI.SUBMIT_BUTTON);
-        scrollToElementOnCenter(driver, ContactFormComponentUI.SUBMIT_BUTTON);
-        clickToElement(driver, ContactFormComponentUI.SUBMIT_BUTTON);
+        waitForElementClickable(ContactFormComponentUI.SUBMIT_BUTTON);
+        scrollToElementOnCenter(ContactFormComponentUI.SUBMIT_BUTTON);
+        clickToElement(ContactFormComponentUI.SUBMIT_BUTTON);
     }
 
     public boolean isErrorMessageDisplayed(String errorMessage) {
-        waitForElementVisible(driver, ContactFormComponentUI.DYNAMIC_ERROR_MESSAGE_BY_TEXT, errorMessage);
-        return isElementDisplayed(driver, ContactFormComponentUI.DYNAMIC_ERROR_MESSAGE_BY_TEXT, errorMessage);
+        waitForElementVisible(ContactFormComponentUI.DYNAMIC_ERROR_MESSAGE_BY_TEXT, errorMessage);
+        return isElementDisplayed(ContactFormComponentUI.DYNAMIC_ERROR_MESSAGE_BY_TEXT, errorMessage);
     }
 
     public String getSuccessTitleText() {
-        waitForElementVisible(driver, ContactFormComponentUI.SUCCESS_TITLE);
-        return getElementText(driver, ContactFormComponentUI.SUCCESS_TITLE);
+        waitForElementVisible(ContactFormComponentUI.SUCCESS_TITLE);
+        return getElementText(ContactFormComponentUI.SUCCESS_TITLE);
     }
 }

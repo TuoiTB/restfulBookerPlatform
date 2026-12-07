@@ -7,20 +7,18 @@ import pageui.AdminLoginPageUI;
 public class AdminLoginPageObject extends BasePage {
     private static final String ADMIN_ROOMS_PATH = "/admin/rooms";
 
-    private final WebDriver driver;
-
     public AdminLoginPageObject(WebDriver driver) {
-        this.driver = driver;
+        super(driver);
     }
 
     public void inputToUsername(String username) {
-        waitForElementVisible(driver, AdminLoginPageUI.USERNAME_TEXTBOX);
-        sendKeyToElement(driver, AdminLoginPageUI.USERNAME_TEXTBOX, username);
+        waitForElementVisible(AdminLoginPageUI.USERNAME_TEXTBOX);
+        sendKeyToElement(AdminLoginPageUI.USERNAME_TEXTBOX, username);
     }
 
     public void inputToPassword(String password) {
-        waitForElementVisible(driver, AdminLoginPageUI.PASSWORD_TEXTBOX);
-        sendKeyToElement(driver, AdminLoginPageUI.PASSWORD_TEXTBOX, password);
+        waitForElementVisible(AdminLoginPageUI.PASSWORD_TEXTBOX);
+        sendKeyToElement(AdminLoginPageUI.PASSWORD_TEXTBOX, password);
     }
 
     /**
@@ -28,8 +26,8 @@ public class AdminLoginPageObject extends BasePage {
      * Đăng nhập thành công thì dùng {@link #loginToAdmin(String, String)}.
      */
     public void clickToLoginButton() {
-        waitForElementClickable(driver, AdminLoginPageUI.LOGIN_BUTTON);
-        clickToElement(driver, AdminLoginPageUI.LOGIN_BUTTON);
+        waitForElementClickable(AdminLoginPageUI.LOGIN_BUTTON);
+        clickToElement(AdminLoginPageUI.LOGIN_BUTTON);
     }
 
     public AdminRoomsPageObject loginToAdmin(String username, String password) {
@@ -43,17 +41,17 @@ public class AdminLoginPageObject extends BasePage {
      * Mở thẳng URL trang quản lý phòng khi chưa đăng nhập: site phải đưa về form đăng nhập.
      */
     public AdminLoginPageObject openAdminRoomsPageWithoutLogin(String baseUrl) {
-        openUrl(driver, baseUrl + ADMIN_ROOMS_PATH);
+        openUrl(baseUrl + ADMIN_ROOMS_PATH);
         return PageGeneratorManager.getAdminLoginPage(driver);
     }
 
     public boolean isLoginFormDisplayed() {
-        waitForElementVisible(driver, AdminLoginPageUI.LOGIN_BUTTON);
-        return isElementDisplayed(driver, AdminLoginPageUI.LOGIN_BUTTON);
+        waitForElementVisible(AdminLoginPageUI.LOGIN_BUTTON);
+        return isElementDisplayed(AdminLoginPageUI.LOGIN_BUTTON);
     }
 
     public String getErrorMessageText() {
-        waitForElementVisible(driver, AdminLoginPageUI.ERROR_MESSAGE);
-        return getElementText(driver, AdminLoginPageUI.ERROR_MESSAGE);
+        waitForElementVisible(AdminLoginPageUI.ERROR_MESSAGE);
+        return getElementText(AdminLoginPageUI.ERROR_MESSAGE);
     }
 }

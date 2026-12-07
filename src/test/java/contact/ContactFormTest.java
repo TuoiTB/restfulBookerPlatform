@@ -54,11 +54,11 @@ public class ContactFormTest extends BaseTest {
     @Test(priority = 2)
     public void submitWithAllValidData() {
         String name = dataFaker.getFullName();
-        String email = generateRandomEmail("contact");
+        String email = dataFaker.getUniqueEmail("contact");
         String subject = SUBJECT_PREFIX + System.currentTimeMillis();
 
         log.info("Step 01: Input contact form: name=" + name + ", email=" + email + ", subject=" + subject);
-        contactForm.inputToAllFields(name, email, getRandomPhoneNumber(), subject, dataFaker.getParagraph());
+        contactForm.inputToAllFields(name, email, dataFaker.getPhoneNumber(), subject, dataFaker.getParagraph());
 
         log.info("Step 02: Click to Submit button");
         contactForm.clickToSubmitButton();

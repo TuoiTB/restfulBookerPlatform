@@ -11,6 +11,7 @@ public class AdminRoomsPageObject extends BasePage {
     private final AdminNavComponent adminNav;
 
     public AdminRoomsPageObject(WebDriver driver) {
+        super(driver);
         this.adminNav = PageGeneratorManager.getAdminNavComponent(driver);
     }
 
