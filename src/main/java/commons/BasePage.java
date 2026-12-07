@@ -5,6 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Cookie;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -217,6 +218,15 @@ public abstract class BasePage {
         getElement(locator).sendKeys(valueToSend);
     }
 
+    /**
+     * Chọn hết chữ trong ô (Ctrl+A, trên macOS là Cmd+A) rồi gõ đè giá trị mới.
+     * Dùng cho ô mà clear() không xoá được, ví dụ ô ngày của react-datepicker.
+     */
+    protected void replaceTextInElement(String locator, String valueToSend) {
+        Keys selectAllModifier = System.getProperty("os.name").toLowerCase().contains("mac") ? Keys.COMMAND : Keys.CONTROL;
+        getElement(locator).sendKeys(Keys.chord(selectAllModifier, "a"), valueToSend);
+    }
+
     protected void sendKeyToElement(String locator, String valueToSend, String... restParams) {
         getElement(getDynamicLocator(locator, restParams)).clear();
         getElement(getDynamicLocator(locator, restParams)).sendKeys(valueToSend);
@@ -340,13 +350,38 @@ public abstract class BasePage {
      * Chờ tối đa timeoutInSecond để element hiển thị. Hết thời gian mà chưa hiển thị thì trả về false, không ném lỗi.
      * Dùng cho element có thể có hoặc không (popup quảng cáo, banner...).
      */
-    protected boolean isElementDisplayedWithin(String locator, long timeoutInSecond) {
+    /**
+     * Chờ tối đa timeoutInSecond để element biến mất (không còn trong DOM hoặc bị ẩn). Biến mất thì trả về true,
+     * hết thời gian mà vẫn còn hiển thị thì trả về false, không ném lỗi.
+     * Dùng khi trang cập nhật bất đồng bộ và không có tín hiệu nào báo đã cập nhật xong.
+     */
+    protected boolean isElementUndisplayedWithin(String locator, long timeoutInSecond, String... restParams) {
         try {
-            getWait(timeoutInSecond).until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator)));
+            getWait(timeoutInSecond).until(ExpectedConditions.invisibilityOfElementLocated(
+                    getByLocator(getDynamicLocator(locator, restParams))));
             return true;
         } catch (TimeoutException e) {
             return false;
         }
+    }
+
+    protected boolean isElementDisplayedWithin(String locator, long timeoutInSecond, String... restParams) {
+        try {
+            getWait(timeoutInSecond).ignoring(StaleElementReferenceException.class).until(
+                    ExpectedConditions.visibilityOfElementLocated(getByLocator(getDynamicLocator(locator, restParams))));
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Chờ tối đa {@link GlobalConstants#LONG_TIMEOUT} giây để element hiển thị: hiện thì true, hết giờ thì false.
+     * Chỉ một lần chờ, không tìm lại element lần hai, nên không lỗi khi trang render lại giữa chừng.
+     * Dùng cho các hàm isXxxDisplayed của page object (hết giờ thì verifyTrue ghi lỗi, không ném exception).
+     */
+    protected boolean isElementDisplayedAfterWaiting(String locator, String... restParams) {
+        return isElementDisplayedWithin(locator, longTimeout, restParams);
     }
 
     protected boolean isElementSelected(String locator) {
@@ -498,6 +533,13 @@ public abstract class BasePage {
 
     protected void waitForElementVisible(String locator) {
         getWait().until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator)));
+    }
+
+    /**
+     * Chờ thuộc tính của element bằng đúng giá trị mong đợi, ví dụ ô nhập đã nhận đủ chữ vừa gõ.
+     */
+    protected void waitForElementAttributeToBe(String locator, String attributeName, String expectedValue) {
+        getWait().until(ExpectedConditions.attributeToBe(getByLocator(locator), attributeName, expectedValue));
     }
 
     protected void waitForElementVisible(String locator, String... restParams) {

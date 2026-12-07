@@ -18,8 +18,7 @@ public class AdminNavComponent extends BasePage {
      * Menu quản trị (link Report...) chỉ hiện sau khi đăng nhập thành công.
      */
     public boolean isDisplayed() {
-        waitForElementVisible(AdminNavComponentUI.REPORT_LINK);
-        return isElementDisplayed(AdminNavComponentUI.REPORT_LINK);
+        return isElementDisplayedAfterWaiting(AdminNavComponentUI.REPORT_LINK);
     }
 
     public HomePageObject clickToFrontPageLink() {

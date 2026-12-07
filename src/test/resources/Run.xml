@@ -13,6 +13,7 @@
             <class name="login.LoginTest"/>
             <class name="contact.ContactFormTest"/>
             <class name="contact.ContactFormDataDrivenTest"/>
+            <class name="booking.BookingTest"/>
         </classes>
     </test>
 </suite>

@@ -55,8 +55,7 @@ public class ContactFormComponent extends BasePage {
     }
 
     public boolean isErrorMessageDisplayed(String errorMessage) {
-        waitForElementVisible(ContactFormComponentUI.DYNAMIC_ERROR_MESSAGE_BY_TEXT, errorMessage);
-        return isElementDisplayed(ContactFormComponentUI.DYNAMIC_ERROR_MESSAGE_BY_TEXT, errorMessage);
+        return isElementDisplayedAfterWaiting(ContactFormComponentUI.DYNAMIC_ERROR_MESSAGE_BY_TEXT, errorMessage);
     }
 
     public String getSuccessTitleText() {

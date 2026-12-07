@@ -2,6 +2,7 @@ package utilities;
 
 import com.github.javafaker.Faker;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
@@ -43,6 +44,13 @@ public class DataFaker {
      */
     public String getPhoneNumber() {
         return PHONE_NUMBER_PREFIX + faker.number().digits(4);
+    }
+
+    /**
+     * Ngày ngẫu nhiên trong khoảng 1 đến 3 năm tới, để đặt phòng ít trùng ngày người khác đã đặt.
+     */
+    public LocalDate getFutureDate() {
+        return LocalDate.now().plusDays(faker.number().numberBetween(365, 1095));
     }
 
     /**

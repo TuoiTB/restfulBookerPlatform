@@ -3,18 +3,25 @@ package pageobjects;
 import commons.BasePage;
 import org.openqa.selenium.WebDriver;
 import pageobjects.components.ContactFormComponent;
+import pageobjects.components.RoomSearchComponent;
 import pageui.HomePageUI;
 
 public class HomePageObject extends BasePage {
     private final ContactFormComponent contactForm;
+    private final RoomSearchComponent roomSearch;
 
     public HomePageObject(WebDriver driver) {
         super(driver);
         this.contactForm = PageGeneratorManager.getContactFormComponent(driver);
+        this.roomSearch = PageGeneratorManager.getRoomSearchComponent(driver);
     }
 
     public ContactFormComponent getContactForm() {
         return contactForm;
+    }
+
+    public RoomSearchComponent getRoomSearch() {
+        return roomSearch;
     }
 
     /**

@@ -46,8 +46,7 @@ public class AdminLoginPageObject extends BasePage {
     }
 
     public boolean isLoginFormDisplayed() {
-        waitForElementVisible(AdminLoginPageUI.LOGIN_BUTTON);
-        return isElementDisplayed(AdminLoginPageUI.LOGIN_BUTTON);
+        return isElementDisplayedAfterWaiting(AdminLoginPageUI.LOGIN_BUTTON);
     }
 
     public String getErrorMessageText() {
